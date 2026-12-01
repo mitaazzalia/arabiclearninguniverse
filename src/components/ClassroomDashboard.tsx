@@ -88,7 +88,7 @@ export default function ClassroomDashboard({ user, userId, email, displayName, r
         const classSnapshot = await getDocs(query(collection(db, 'classes'), where('teacherId', '==', userId)))
         const classList: ClassRow[] = classSnapshot.docs.map((item) => {
           const row = item.data()
-          return { id: item.id, name: String(row.name ?? ''), grade_level: (row.gradeLevel === 'SMA' ? 'SMA' : 'SMP'), join_code: String(row.joinCode ?? ''), created_at: Number(row.createdAt ?? 0) }
+          return { id: item.id, name: String(row.name ?? ''), grade_level: (row.gradeLevel === 'SMA' ? 'SMA' : 'SMP') as GradeLevel, join_code: String(row.joinCode ?? ''), created_at: Number(row.createdAt ?? 0) }
         }).sort((a, b) => b.created_at - a.created_at)
         setClasses(classList)
         if (classList.length && !classList.some((item) => item.id === selectedClassId)) setSelectedClassId(classList[0].id)
@@ -109,7 +109,7 @@ export default function ClassroomDashboard({ user, userId, email, displayName, r
               student_id: member.id,
               joined_at: Number(row.joinedAt ?? 0),
               display_name: String(row.displayName ?? 'Siswa'),
-              grade_level: (row.gradeLevel === 'SMA' ? 'SMA' : 'SMP'),
+              grade_level: (row.gradeLevel === 'SMA' ? 'SMA' : 'SMP') as GradeLevel,
               email: String(row.email ?? ''),
             })
           })
@@ -136,7 +136,19 @@ export default function ClassroomDashboard({ user, userId, email, displayName, r
           getStudentProgress(userId),
           getPendingInvitations(email),
         ])
-        const membershipRows = membershipSnapshot.docs.map((item) => ({ id: item.id, ...item.data() }))
+        type MembershipRow = { id: string; classId: string; name: string; gradeLevel: GradeLevel; joinCode: string; teacherId: string; joinedAt: number }
+        const membershipRows: MembershipRow[] = membershipSnapshot.docs.map((item) => {
+          const row = item.data()
+          return {
+            id: item.id,
+            classId: String(row.classId ?? item.id),
+            name: String(row.name ?? 'Kelas Bahasa Arab'),
+            gradeLevel: (row.gradeLevel === 'SMA' ? 'SMA' : 'SMP') as GradeLevel,
+            joinCode: String(row.joinCode ?? ''),
+            teacherId: String(row.teacherId ?? ''),
+            joinedAt: Number(row.joinedAt ?? 0),
+          }
+        })
         setClasses(membershipRows.map((row) => ({
           id: String(row.classId ?? row.id),
           name: String(row.name ?? 'Kelas Bahasa Arab'),

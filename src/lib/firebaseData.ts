@@ -145,11 +145,19 @@ export async function getPendingInvitations(email: string) {
   const database = requireDb()
   const normalizedEmail = email.trim().toLowerCase()
   const snapshot = await getDocs(query(collection(database, 'classInvitations'), where('email', '==', normalizedEmail)))
-  return snapshot.docs
-    .map((item) => ({ id: item.id, ...item.data() }))
-    .filter((item) => item.status === 'pending') as Array<{
-      id: string; classId: string; className: string; gradeLevel: GradeLevel; teacherId: string; email: string; status: string
-    }>
+  const invitations = snapshot.docs.map((item) => {
+    const row = item.data()
+    return {
+      id: item.id,
+      classId: String(row.classId ?? ''),
+      className: String(row.className ?? ''),
+      gradeLevel: (row.gradeLevel === 'SMA' ? 'SMA' : 'SMP') as GradeLevel,
+      teacherId: String(row.teacherId ?? ''),
+      email: String(row.email ?? normalizedEmail),
+      status: String(row.status ?? ''),
+    }
+  })
+  return invitations.filter((item) => item.status === 'pending')
 }
 
 export async function acceptClassInvitation(user: User, displayName: string, grade: GradeLevel, invitationId: string) {

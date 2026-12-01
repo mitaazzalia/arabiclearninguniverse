@@ -1,4 +1,4 @@
-# Arabic Learning City v1.1.0 — Firebase Edition
+# Arabic Learning City v1.1.1 — Firebase Edition
 
 Arabic Learning City adalah platform pembelajaran Bahasa Arab berbasis eksplorasi kota. Pengguna masuk dengan email dan kata sandi sebelum mengakses pembelajaran. Siswa dapat mendaftar sendiri; pendaftaran guru memerlukan persetujuan administrator. Jenjang akun: SMP/MTs atau SMA/MA.
 
@@ -53,4 +53,4 @@ npm run preview
 
 ## Status validasi
 
-Source telah dimigrasikan dari Supabase ke Firebase pada sisi aplikasi. Build produksi penuh belum dapat dijalankan di lingkungan penyusunan karena registry npm tidak merespons saat pemasangan dependency Firebase. Sebelum dipublikasikan, masukkan konfigurasi Firebase, terapkan Firestore Security Rules, lalu jalankan build dan uji alur akun pada deployment.
+Perbaikan tipe TypeScript pada dashboard kelas dan pembacaan undangan Firebase telah diterapkan pada v1.1.1. Pemeriksaan sintaks terhadap 27 file TypeScript/TSX berhasil dan arsip ZIP telah diverifikasi. Build produksi penuh belum dapat dijalankan di lingkungan penyusunan karena registry npm tidak merespons saat pemasangan dependency. Setelah mengunggah source ke GitHub, biarkan Vercel menjalankan build dan uji alur akun pada deployment.
