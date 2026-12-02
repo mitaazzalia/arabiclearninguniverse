@@ -25,7 +25,9 @@ Ikuti `FIREBASE_SETUP.md` untuk membuat proyek Firebase, mengaktifkan Email/Pass
 
 ## Audio browser
 
-Audio menggunakan `SpeechSynthesisUtterance`. Tombol putar mengirim teks Arab ke suara yang tersedia pada browser/perangkat siswa. Ketersediaan suara dan aksen Arab bergantung pada browser serta paket bahasa/speech voice yang terpasang. Chrome atau Microsoft Edge versi terbaru direkomendasikan.
+Audio menggunakan `SpeechSynthesisUtterance` melalui satu pengendali bersama agar pemutar narasi dan kamus tidak saling menumpuk. Daftar suara diperbarui ketika browser selesai memuat voice. Tombol putar mengirim teks Arab ke suara yang tersedia pada browser/perangkat siswa. Ketersediaan suara dan aksen Arab tetap bergantung pada browser serta paket bahasa/speech voice yang terpasang; perubahan kode tidak memasang voice Arab ke sistem operasi. Chrome atau Microsoft Edge versi terbaru direkomendasikan.
+
+Untuk memeriksa output speaker dan ketersediaan suara Arab, buka `/tes-suara-bahasa-arab.html` setelah website dijalankan atau dideploy. Halaman ini menyediakan tes bunyi perangkat dan tes pembacaan Bahasa Arab secara terpisah.
 
 ## Menjalankan aplikasi lokal (opsional)
 

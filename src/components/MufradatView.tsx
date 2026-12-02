@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { BookOpen, Search, X, ChevronDown, Volume2, VolumeX } from 'lucide-react'
 import { allMufradat } from '../data/locationMufradat'
-import { browserSpeechAvailable, makeArabicUtterance } from '../lib/browserSpeech'
+import { browserSpeechAvailable, cancelArabicSpeech, speakArabicText } from '../lib/browserSpeech'
 
 type KindFilter = 'all' | 'isim' | 'fiil'
 
@@ -14,8 +14,9 @@ export default function MufradatView() {
   const [visibleCount, setVisibleCount] = useState(48)
   const [speakingId, setSpeakingId] = useState<string | null>(null)
   const [audioMessage, setAudioMessage] = useState('')
+  const speechOwner = useRef<object>({}).current
 
-  useEffect(() => () => { if (browserSpeechAvailable()) window.speechSynthesis.cancel() }, [])
+  useEffect(() => () => cancelArabicSpeech(speechOwner), [speechOwner])
 
   const speakArabic = (id: string, text: string) => {
     if (!browserSpeechAvailable()) {
@@ -23,17 +24,31 @@ export default function MufradatView() {
       return
     }
     if (speakingId === id) {
-      window.speechSynthesis.cancel()
+      cancelArabicSpeech(speechOwner)
       setSpeakingId(null)
       setAudioMessage('')
       return
     }
-    window.speechSynthesis.cancel()
-    const utterance = makeArabicUtterance(text, window.speechSynthesis.getVoices(), 0.82, 1)
-    utterance.onstart = () => { setSpeakingId(id); setAudioMessage('Sedang membacakan kosakata dalam Bahasa Arab.') }
-    utterance.onend = () => setSpeakingId(null)
-    utterance.onerror = () => { setSpeakingId(null); setAudioMessage('Suara Arab belum tersedia pada perangkat ini. Aktifkan Arabic speech voice pada pengaturan bahasa perangkat.') }
-    window.speechSynthesis.speak(utterance)
+
+    setSpeakingId(id)
+    setAudioMessage('Menyiapkan suara Bahasa Arab...')
+    speakArabicText(text, speechOwner, {
+      rate: 0.82,
+      volume: 1,
+      onStart: (voice) => {
+        setSpeakingId(id)
+        setAudioMessage(voice
+          ? 'Sedang membacakan kosakata dalam Bahasa Arab.'
+          : 'Suara Arab khusus belum ditemukan. Browser sedang mencoba suara sistem dengan pengaturan bahasa Arab.')
+      },
+      onEnd: () => setSpeakingId(null),
+      onError: (error) => {
+        setSpeakingId(null)
+        setAudioMessage(error === 'not-allowed'
+          ? 'Browser memblokir suara. Tekan tombol speaker langsung pada halaman website.'
+          : 'Suara Bahasa Arab gagal diputar. Periksa volume dan ketersediaan Arabic text-to-speech pada perangkat.')
+      },
+    })
   }
 
   const categories = useMemo(() => ['Semua', ...Array.from(new Set(allMufradat.map((item) => item.category)))], [])
